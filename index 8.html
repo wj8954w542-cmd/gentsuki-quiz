@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>原付免許 ○×チャレンジ50</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#667085;--line:#e5e7eb;--accent:#2563eb}
+*{box-sizing:border-box}body{margin:0;background:#f3f5f9;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+main{max-width:680px;margin:0 auto;padding:22px 16px 40px}
+header{background:#111827;color:white;padding:24px 20px;border-radius:20px;margin:8px 0 18px}
+h1{font-size:25px;margin:0 0 8px}.sub{color:#d1d5db;font-size:14px;line-height:1.6}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 4px 16px #1018280a}
+.small{color:var(--muted);font-size:13px;line-height:1.6}
+.progress{height:9px;background:#e9edf5;border-radius:20px;overflow:hidden;margin:14px 0}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:700}
+.question{font-size:20px;line-height:1.75;font-weight:700;min-height:115px;margin:18px 0}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:16px;font-weight:800}
+.answer{font-size:22px;border:2px solid var(--line);background:white;color:var(--ink)}
+.answer:active{transform:scale(.98)}.answer.o{border-color:#bfdbfe;background:#eff6ff}.answer.x{border-color:#fecaca;background:#fff1f2}
+.primary{background:var(--accent);color:white;width:100%;margin-top:14px}.secondary{background:#eef2f7;color:#273449;width:100%;margin-top:10px}
+.hidden{display:none!important}.result{font-size:42px;font-weight:900;text-align:center;margin:12px 0}
+.review{border-top:1px solid var(--line);padding:14px 0}.review strong{display:block;margin-bottom:5px}.correct{color:#15803d}.wrong{color:#dc2626}
+.notice{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px;color:#7c2d12;font-size:12px;line-height:1.6;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>原付免許 ○×チャレンジ50</h1><div class="sub">交通ルールを確認しよう！全50問・各1点</div></header>
+<section id="start" class="panel">
+<h2>準備できた？</h2>
+<p>○か×を選んで答えてね。最後に自動採点して、解説も見られるよ。</p>
+<p class="small">学習用のオリジナル練習問題です。実際の試験問題そのものではありません。</p>
+<button class="primary" id="startBtn">テストを始める</button>
+</section>
+<section id="quiz" class="panel hidden">
+<div class="meta"><span id="counter">第1問 / 50問</span><span id="answered">回答 0 / 50</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="question" id="question"></div>
+<div class="answers">
+<button class="answer o" id="yes">○</button>
+<button class="answer x" id="no">×</button>
+</div>
+<button class="secondary" id="nextBtn" disabled>次の問題へ</button>
+</section>
+<section id="result" class="panel hidden">
+<h2>テスト結果</h2><div class="result" id="score"></div>
+<p class="small" id="summary" style="text-align:center"></p>
+<button class="primary" id="reviewBtn">答えと解説を見る</button>
+<button class="secondary" id="retryBtn">もう一度挑戦する</button>
+</section>
+<section id="review" class="panel hidden"><h2>答え・解説</h2><div id="reviewList"></div>
+<button class="primary" id="againBtn">もう一度挑戦する</button></section>
+<div class="notice">※このテストは学習用です。道路交通法や試験内容は変更されることがあります。免許試験の最新案内・教本も必ず確認してください。</div>
+</main>
+<script>
+const questions = [{"q": "信号機のある交差点で、青信号なら周囲の安全を確認せずに進んでもよい。", "a": "×", "e": "青信号でも安全確認は必要。"}, {"q": "赤信号では、停止線があるときはその直前で停止する。", "a": "○", "e": "停止線の直前で停止する。"}, {"q": "黄色信号は、停止位置に近く安全に停止できない場合を除き、停止しなければならない。", "a": "○", "e": "安全に停止できない場合を除き停止する。"}, {"q": "横断歩道に近づいたとき、歩行者が渡ろうとしていたら一時停止して道を譲る。", "a": "○", "e": "歩行者の横断を優先する。"}, {"q": "横断歩道の手前で止まっている車の横を通り抜けるときは、徐行すればよい。", "a": "×", "e": "その車の前に出る前に一時停止が必要。"}, {"q": "交差点で右折するときは、対向車や歩行者に注意する。", "a": "○", "e": "対向車・歩行者などの安全確認をする。"}, {"q": "見通しの悪い交差点では、必ず徐行するなどして安全を確かめる。", "a": "○", "e": "見通しの悪い場所では慎重に進む。"}, {"q": "一時停止の標識がある場所では、停止線の直前で必ず止まる。", "a": "○", "e": "停止して安全確認をする。"}, {"q": "踏切では、警報機が鳴っていなければ左右を確認せずに通過してよい。", "a": "×", "e": "踏切の直前で停止し、安全確認をする。"}, {"q": "踏切内でエンストしたら、まず周囲に危険を知らせ、列車に知らせるなどの措置をとる。", "a": "○", "e": "非常ボタン等で列車に知らせ、避難する。"}, {"q": "原動機付自転車は、歩道を自由に走ることができる。", "a": "×", "e": "原則として車道を通行する。"}, {"q": "車道では、原動機付自転車は道路の左側に寄って通行する。", "a": "○", "e": "道路の左側を通行する。"}, {"q": "道路の右側部分を通行しても、車が少なければ問題ない。", "a": "×", "e": "原則、左側通行。"}, {"q": "歩道を横切って道路沿いの施設に入るときは、歩行者に注意し、必要に応じて一時停止する。", "a": "○", "e": "歩行者の通行を妨げない。"}, {"q": "夜間は、前照灯をつけて走行する。", "a": "○", "e": "夜間はライトを点灯する。"}, {"q": "夜間、対向車がいないときは前照灯を上向きにするのが基本である。", "a": "○", "e": "状況に応じて上向き・下向きを切り替える。"}, {"q": "雨の日は路面が滑りやすくなるため、速度を落として車間距離を長くする。", "a": "○", "e": "急ブレーキ・急ハンドルを避ける。"}, {"q": "濡れたマンホールや白線の上では、急なブレーキや急な進路変更をしても滑らない。", "a": "×", "e": "滑りやすいので慎重に通過する。"}, {"q": "カーブでは、曲がりながら強くブレーキをかけるのが安全である。", "a": "×", "e": "カーブの手前で十分に速度を落とす。"}, {"q": "ブレーキは前後を適切に使い、急ブレーキを避ける。", "a": "○", "e": "安定した制動を心がける。"}, {"q": "ヘルメットはあごひもを確実に締めて着用する。", "a": "○", "e": "正しく着用し、あごひもを締める。"}, {"q": "ヘルメットをかぶっていれば、あごひもを締めなくてもよい。", "a": "×", "e": "あごひもを確実に締める。"}, {"q": "二人乗りが禁止されている原動機付自転車では、短い距離なら二人乗りしてもよい。", "a": "×", "e": "禁止されている車両で二人乗りはできない。"}, {"q": "運転中にスマートフォンを手に持って画面を見ることは危険であり、禁止されている。", "a": "○", "e": "運転中の携帯電話使用はしない。"}, {"q": "少しのお酒なら、原動機付自転車を運転してもよい。", "a": "×", "e": "飲酒運転は禁止。"}, {"q": "眠気や疲れを感じたときは、安全な場所に停車して休憩する。", "a": "○", "e": "無理に運転を続けない。"}, {"q": "免許証は、運転するときに携帯しなければならない。", "a": "○", "e": "運転時は免許証を携帯する。"}, {"q": "免許の条件に合わない車両でも、家の近くだけなら運転してよい。", "a": "×", "e": "免許で認められた範囲・条件を守る。"}, {"q": "原動機付自転車を運転するときは、自賠責保険に加入していなければならない。", "a": "○", "e": "自賠責保険への加入が必要。"}, {"q": "車両のナンバープレートは、見やすい状態で取り付ける。", "a": "○", "e": "番号標を見やすく表示する。"}, {"q": "発進するときは、周囲の安全を確認してから発進する。", "a": "○", "e": "ミラーや目視で確認する。"}, {"q": "進路を変えるときは、合図を出せば後方確認をしなくてもよい。", "a": "×", "e": "合図と安全確認の両方が必要。"}, {"q": "右左折や進路変更の合図は、周囲に分かるよう適切な時期に出す。", "a": "○", "e": "早めに合図を出す。"}, {"q": "後ろの車が近づいていても、焦って速度を上げる必要はない。", "a": "○", "e": "自分の安全な速度を保つ。"}, {"q": "緊急自動車が近づいてきたら、進路を譲るなどして通行を妨げない。", "a": "○", "e": "状況に応じて安全に道を譲る。"}, {"q": "駐車禁止の場所でも、短時間なら必ず駐車してよい。", "a": "×", "e": "短時間でも禁止場所への駐車はできない。"}, {"q": "道路標識や標示の意味を理解し、それに従って運転する。", "a": "○", "e": "標識・標示を守る。"}, {"q": "標識で最高速度が指定されている道路では、その速度を超えてはいけない。", "a": "○", "e": "指定速度を守る。"}, {"q": "制限速度以内なら、道路や天候の状況に関係なく同じ速度で走ってよい。", "a": "×", "e": "状況に応じて安全な速度にする。"}, {"q": "車間距離は、前の車が急停止しても対応できるよう十分にとる。", "a": "○", "e": "十分な車間距離を保つ。"}, {"q": "前の車が右折しようとしているとき、無理に左側から追い越してよい。", "a": "×", "e": "危険な追い越しをしない。"}, {"q": "交差点の近くでは、追い越しが禁止される場所がある。", "a": "○", "e": "標識・道路状況を確認する。"}, {"q": "子どもや高齢者のそばを通るときは、速度を落とし十分な間隔をとる。", "a": "○", "e": "動きを予測して慎重に通行する。"}, {"q": "自転車のそばを通るときは、十分な側方間隔をとる。", "a": "○", "e": "安全な間隔を確保する。"}, {"q": "運転前には、ブレーキやタイヤ、灯火類などを点検する。", "a": "○", "e": "日常点検で不具合を確認する。"}, {"q": "タイヤの空気圧が低くても、走行できれば点検する必要はない。", "a": "×", "e": "空気圧不足は危険。点検・調整する。"}, {"q": "ブレーキの効きが悪いと感じたら、そのまま運転を続けてよい。", "a": "×", "e": "運転をやめて点検・整備する。"}, {"q": "荷物を積むときは、運転の妨げにならず、落ちないよう確実に固定する。", "a": "○", "e": "視界や操作を妨げないようにする。"}, {"q": "交通事故を起こしたときは、負傷者を救護し、危険防止など必要な措置をとり、警察に報告する。", "a": "○", "e": "救護・危険防止・警察への報告が必要。"}, {"q": "安全運転では、自分が交通ルールを守るだけでなく、他の人の動きも予測することが大切である。", "a": "○", "e": "危険を予測して運転する。"}];
+let order=[], index=0, answers=[];
+const $=id=>document.getElementById(id);
+function shuffle(){order=[...Array(questions.length).keys()];for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}}
+function show(id){["start","quiz","result","review"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function begin(){shuffle();index=0;answers=Array(questions.length).fill(null);show("quiz");render();}
+function render(){const q=questions[order[index]];$("counter").textContent=`第${index+1}問 / ${questions.length}問`;$("answered").textContent=`回答 ${answers.filter(x=>x!==null).length} / ${questions.length}`;$("bar").style.width=`${(index/questions.length)*100}%`;$("question").textContent=q.q;$("yes").disabled=false;$("no").disabled=false;$("yes").style.opacity=1;$("no").style.opacity=1;$("nextBtn").disabled=answers[order[index]]===null;$("nextBtn").textContent=index===questions.length-1?"採点する":"次の問題へ";}
+function choose(value){answers[order[index]]=value;$("yes").disabled=true;$("no").disabled=true;$("yes").style.opacity=value==="○"?1:.45;$("no").style.opacity=value==="×"?1:.45;$("nextBtn").disabled=false;$("answered").textContent=`回答 ${answers.filter(x=>x!==null).length} / ${questions.length}`;}
+function finish(){const score=questions.reduce((n,q,i)=>n+(answers[i]===q.a?1:0),0);$("score").textContent=`${score} / ${questions.length}点`;$("summary").textContent=score>=45?"よくできました！間違えた問題も確認しよう。":"解説を見直して、もう一度チャレンジ！";show("result");}
+function review(){const list=$("reviewList");list.innerHTML="";questions.forEach((q,i)=>{const ok=answers[i]===q.a;const d=document.createElement("div");d.className="review";const strong=document.createElement("strong");strong.textContent=`${i+1}. ${q.q}`;const status=document.createElement("div");status.className=ok?"correct":"wrong";status.textContent=`あなたの答え：${answers[i]??"未回答"} ／ 正解：${q.a} ${ok?"（正解）":"（不正解）"}`;const explain=document.createElement("div");explain.className="small";explain.textContent=q.e;d.append(strong,status,explain);list.append(d);});show("review");}
+$("startBtn").onclick=begin;$("yes").onclick=()=>choose("○");$("no").onclick=()=>choose("×");$("nextBtn").onclick=()=>{if(index===questions.length-1)finish();else{index++;render();}};$("reviewBtn").onclick=review;$("retryBtn").onclick=begin;$("againBtn").onclick=begin;
+</script>
+</body></html>
